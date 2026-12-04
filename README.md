@@ -1,5 +1,7 @@
 # r1epi: Does a reasoning LLM know when it's about to hallucinate?
 
+![tests](https://github.com/5uig3n3ris/r1-epistemics/actions/workflows/ci.yml/badge.svg)
+
 **Models:** DeepSeek-R1-Distill-Qwen 1.5B and 7B (plus Qwen2.5-0.5B for debugging), run across sizes to study scaling.
 
 | Alias | Model | Where to run |
