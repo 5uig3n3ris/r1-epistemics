@@ -13,7 +13,9 @@ NAN = float("nan")
 
 def ci_of(d):
     """dict with point/lo/hi -> (point, lo, hi); None -> NaNs."""
-    return (d["point"], d["lo"], d["hi"]) if d else (NAN, NAN, NAN)
+    if not d or d.get("point") is None:
+        return (NAN, NAN, NAN)
+    return tuple(NAN if d.get(k) is None else d[k] for k in ("point", "lo", "hi"))
 
 
 def main():
