@@ -8,7 +8,7 @@ from tqdm import tqdm
 from r1epi import model as M
 from r1epi.calibration import auroc_error_detection, bootstrap_ci, ece
 from r1epi.config import add_model_args, run_dir
-from r1epi.results import load_generations, num
+from r1epi.results import load_generations, load_jsonl, num
 from r1epi.uncertainty import (CONF_PROMPT, NLIClusterer, mean_token_entropy,
                                parse_confidence, semantic_entropy)
 
@@ -23,15 +23,20 @@ def main():
                     help="budget per sampled answer (default 64; 1024 with --think so traces can finish)")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--reuse", action="store_true",
+                    help="skip sampling; recompute metrics from an existing baselines.jsonl")
     a = ap.parse_args()
     budget = a.max_new_tokens or (1024 if a.think else 64)
 
     d = run_dir(a.out, a.model, a.dataset)
-    recs, _ = load_generations(d, drop_truncated=True)
-    tok, model = M.load(a.model, a.dtype, a.device, a.int8)
-    nli = NLIClusterer(device=a.nli_device)
-
     rows = []
+    if a.reuse and (d / "baselines.jsonl").exists():
+        rows = load_jsonl(d / "baselines.jsonl")
+        recs = []
+    else:
+        recs, _ = load_generations(d, drop_truncated=True)
+        tok, model = M.load(a.model, a.dtype, a.device, a.int8)
+        nli = NLIClusterer(device=a.nli_device)
     for r in tqdm(recs):
         samples = M.sample_answers(model, tok, r["question"], k=a.k, think=a.think, max_new_tokens=budget)
         valid = [s for s in samples if s]  # drop truncated think-samples ("") instead of clustering them
@@ -43,11 +48,12 @@ def main():
             "id": r["id"], "correct": r["correct"],
             "token_entropy": None if np.isnan(te) else te,
             "semantic_entropy": se, "n_valid_samples": len(valid),
-            "verbalized_conf": conf,  # None = unparseable; never silently imputed here
+            "verbalized_conf": conf,
         })
-    with open(d / "baselines.jsonl", "w") as f:
-        for row in rows:
-            f.write(json.dumps(row) + "\n")
+    if recs:  # only rewrite baselines.jsonl if we actually sampled
+        with open(d / "baselines.jsonl", "w") as f:
+            for row in rows:
+                f.write(json.dumps(row) + "\n")
 
     y = np.array([r["correct"] for r in rows]).astype(int)
     te = np.array([num(r["token_entropy"]) for r in rows])
@@ -56,7 +62,12 @@ def main():
 
     def auroc(unc, label=None):
         m = np.isfinite(unc)
-        out = bootstrap_ci(auroc_error_detection, unc[m], y[m], n_boot=a.n_boot, seed=a.seed)
+        try:
+            out = bootstrap_ci(auroc_error_detection, unc[m], y[m], n_boot=a.n_boot, seed=a.seed)
+        except ValueError:  # e.g. no parsed rows, or only one class among them
+            out = {"point": None, "lo": None, "hi": None, "n_boot_valid": 0,
+                   "note": f"undefined: {int(m.sum())} usable rows, classes={sorted(set(y[m].tolist()))}"}
+            print(f"WARNING: AUROC undefined ({out['note']})")
         out["n"] = int(m.sum())
         return out
 
