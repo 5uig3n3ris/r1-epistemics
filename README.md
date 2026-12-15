@@ -96,10 +96,10 @@ _In progress..._
 
 | Method (held-out test, 95% CI) | TriviaQA AUROC | PopQA AUROC |
 |---|---|---|
-| Token entropy | | |
-| Verbalized confidence | | |
-| Semantic entropy | | |
-| Linear probe (best layer) | | |
+| Token entropy |0.423 [0.347, 0.500] |pending|
+| Verbalized confidence |N/A (0 usable test examples)|pending |
+| Semantic entropy |0.411 [0.323, 0.498] |pending |
+| Linear probe (best layer) |0.746 [0.634,0.833](layer 14) |pending |
 
 ## Related work
 
