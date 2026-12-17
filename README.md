@@ -1,6 +1,6 @@
 # r1epi: Does a reasoning LLM know when it's about to hallucinate?
 
-![tests](https://github.com/5uig3n3ris/r1-epistemics/actions/workflows/ci.yml/badge.svg)
+![tests](https://github.com/5uig3n3ris/r1-epistemics/actions/workflows/ci.yml/badge.svg) [![GitHub issues](https://img.shields.io/github/issues/5uig3n3ris/r1-epistemics)](https://github.com/5uig3n3ris/r1-epistemics/issues) [![GitHub stars](https://img.shields.io/github/stars/5uig3n3ris/r1-epistemics?style=social)](https://github.com/5uig3n3ris/r1-epistemics/stargazers) [![GitHub forks](https://img.shields.io/github/forks/5uig3n3ris/r1-epistemics?style=social)](https://github.com/5uig3n3ris/r1-epistemics/network/members)
 
 **Models:** DeepSeek-R1-Distill-Qwen 1.5B and 7B (plus Qwen2.5-0.5B for debugging), run across sizes to study scaling.
 
